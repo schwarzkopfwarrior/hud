@@ -189,7 +189,7 @@ public class Main extends Activity {
                 toast("Сначала подключи HUD");
                 return;
             }
-            r.show(text.isChecked() ? "Александр, проверка связи!" : "");
+            r.show("HUD Light", text.isChecked() ? "Александр, проверка связи!" : "");
         });
         btn("Отключить", () -> stopService(new Intent(this, Runner.class)));
     }

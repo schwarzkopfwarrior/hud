@@ -2,6 +2,7 @@ package local.hudlight;
 
 import android.app.Notification;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
 
@@ -32,10 +33,23 @@ public class Listener extends NotificationListenerService {
             CharSequence body = n.extras.getCharSequence(Notification.EXTRA_TEXT);
             message = shorten(title) + "\n" + shorten(body);
         }
-        r.show(message.trim());
+        r.show(appLabel(s.getPackageName()), message.trim());
     }
 
-    private String shorten(CharSequence value) {
+    private String appLabel(String packageName) {
+            PackageManager pm = getPackageManager();
+            try {
+                CharSequence label = pm.getApplicationLabel(pm.getApplicationInfo(packageName, 0));
+                if (label != null && !label.toString().trim().isEmpty()) {
+                    return label.toString().trim();
+                }
+            } catch (PackageManager.NameNotFoundException | SecurityException ignored) {
+                // A package in another profile or hidden by Android may be unavailable.
+            }
+            return packageName;
+        }
+    
+        private String shorten(CharSequence value) {
         return value == null ? "" : value.subSequence(0, Math.min(240, value.length())).toString();
     }
 }
