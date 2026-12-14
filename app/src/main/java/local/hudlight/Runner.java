@@ -8,6 +8,6 @@ public class Runner extends Service {
  int gen=++serial;if(link!=null)link.close();ready=false;until=0;current="";status="Соединение…";link=new Link(this,s->ui.post(()->{if(gen==serial)status=s;}),()->ui.post(()->{if(gen!=serial||stopped)return;ready=true;render();}));link.connect(mac);return START_NOT_STICKY;}
  public void show(String msg){ui.post(()->{if(stopped||link==null)return;wake.acquire(15000);current=msg;until=SystemClock.elapsedRealtime()+10000;render();ui.removeCallbacks(idle);ui.postDelayed(idle,10000);});}
  final Runnable idle=()->{current="";until=0;render();};
- void render(){if(!ready||stopped||link==null)return;boolean alert=SystemClock.elapsedRealtime()<until; link.display(Card.draw(prefs().getBoolean("large",false)?320:280,alert,current),alert?100:1);}
+ void render(){if(!ready||stopped||link==null)return;boolean alert=SystemClock.elapsedRealtime()<until; link.display(Card.draw(prefs().getBoolean("large",false)?320:280,prefs().getBoolean("rotate",true),alert,current),alert?100:1);}
  @Override public void onDestroy(){stopped=true;if(wake.isHeld())wake.release();serial++;live=null;ui.removeCallbacksAndMessages(null);if(link!=null)link.close();status="Остановлено";super.onDestroy();}
 }
